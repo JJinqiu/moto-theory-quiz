@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>摩托理论刷题</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and quick
+   IDEA a road: asphalt header with a yellow lane line that fills as you progress; answers as sign plates
+   PICTURE the question card itself, large, with the sign image when there is one
+   COLOUR white ground, asphalt ink #1c2125, sign yellow #f5c400, sign blue #1f5fbf, green and red for verdicts
+   TYPE Noto Sans SC 900 display + 400/500 text
+   LAYOUT laptop: card left, answer sheet right; phone: header, controls, card, sheet folded below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121518);--ink:light-dark(#1c2125,#e9ecee);--mute:light-dark(#5d666d,#9aa4ab);--line:light-dark(#e3e6e8,#2a3035);--soft:light-dark(#f4f5f6,#1b1f23);--road:#1c2125;--yel:#f5c400;--blue:light-dark(#1f5fbf,#5b93ea);--ok:light-dark(#1e8e4e,#3fbf74);--bad:light-dark(#d43a2f,#ff6b5e);--okbg:light-dark(#e6f5ec,#15301f);--badbg:light-dark(#fdeceb,#3a1a17);--selbg:light-dark(#e8f0fc,#17263d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--road);color:#f2f2f2;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
+.hrow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;max-width:1240px;margin:0 auto}
+h1{margin:0;font-size:clamp(28px,4.5vw,40px);font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.sub{color:#b9c0c5;font-size:14px;margin-top:6px}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.st b{display:block;font-size:24px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1}
+.st span{font-size:13px;color:#b9c0c5}
+.st.y b{color:var(--yel)}
+.lane{max-width:1240px;margin:18px auto 0;height:10px;position:relative;padding-bottom:22px}
+.lane i{position:absolute;inset:0 0 auto 0;height:6px;background:repeating-linear-gradient(90deg,#4a5257 0 26px,transparent 26px 40px)}
+.lane u{position:absolute;left:0;top:0;height:6px;background:repeating-linear-gradient(90deg,var(--yel) 0 26px,transparent 26px 40px);transition:width .4s}
+.controls{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:16px;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-size:15px;padding:8px 14px;border-radius:8px;cursor:pointer;min-height:40px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--bg);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.sync{margin-left:auto;font-size:13px;color:var(--mute)}
+main{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding-block:24px 48px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 300px}}
+.card{border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,32px);background:var(--bg)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:12px}
+.tag{border-radius:6px;padding:2px 8px;font-weight:700;font-size:13px}
+.t-j{background:#fff3c2;color:#6b5400}.t-s{background:#dfe9fb;color:#1a4a94}.t-m{background:#f3e1f5;color:#7a2d84}
+.t-k{background:var(--soft);color:var(--ink)}
+.qtext{font-size:clamp(19px,2.4vw,23px);font-weight:500;line-height:1.55;margin:0 0 16px}
+.qimg{display:block;max-height:220px;max-width:min(100%,420px);margin:0 0 18px;border-radius:8px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;font-size:17px;cursor:pointer;min-height:52px}
+.opt:hover{border-color:var(--mute)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--blue);background:var(--selbg)}.opt.sel .k{background:var(--blue);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .k{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .k{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;font-size:16px}
+.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.fb b{font-weight:700}
+.tip{margin-top:10px;border-left:4px solid var(--yel);background:var(--soft);border-radius:0 12px 12px 0;padding:10px 14px;font-size:16px;line-height:1.6}
+.tip b{font-weight:700;margin-right:6px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.btn{border:0;border-radius:10px;padding:10px 18px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;min-height:44px;background:var(--soft);color:var(--ink)}
+.btn.pri{background:var(--road);color:#fff}
+:root[data-theme=dark] .btn.pri{background:var(--yel);color:#1c2125}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{background:var(--yel);color:#1c2125}}
+.btn.ghost{background:none;color:var(--mute);font-weight:500}
+.btn:disabled{opacity:.4;cursor:default}
+.sp{flex:1}
+aside .box{border:1px solid var(--line);border-radius:16px;padding:16px}
+aside h2{font-size:16px;margin:0 0 4px}
+aside p{margin:0 0 12px;font-size:13px;color:var(--mute)}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px;max-height:420px;overflow:auto}
+.sheet button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;height:36px;font:inherit;font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums}
+.sheet .o{background:var(--okbg);border-color:var(--ok)}.sheet .x{background:var(--badbg);border-color:var(--bad)}.sheet .a{background:var(--selbg);border-color:var(--blue)}
+.sheet .cur{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.big{font-size:clamp(56px,10vw,88px);font-weight:900;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+.empty{text-align:center;padding:32px 8px;color:var(--mute)}
+.rules{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0 22px}
+.rules div b{display:block;font-size:30px;font-weight:900;color:var(--ink)}
+.rules div{color:var(--mute);font-size:14px}
+.tog{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin-top:14px}
+.tog input{width:18px;height:18px}
+.hist{font-size:13px;color:var(--mute);margin-top:12px}
+details.mob summary{cursor:pointer;font-weight:700;padding:4px 0}
+@media(min-width:900px){details.mob summary{display:none}}
+.timer{font-size:24px;font-weight:700;color:var(--yel);font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute);max-width:1240px;margin:0 auto;padding-bottom:28px}
+</style>
+</head>
+<body>
+
+<header class="pad">
+  <div class="hrow">
+    <div><h1>摩托理论刷题</h1><div class="sub">科目一、科目四 · 教练资料勘误版 · 194 题</div></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="lane"><i></i><u id="laneFill" style="width:0"></u></div>
+</header>
+
+<div class="pad"><div class="controls">
+  <div class="seg" id="segK" role="group" aria-label="科目">
+    <button data-k="all" aria-pressed="true">全部</button><button data-k="1" aria-pressed="false">科一</button><button data-k="4" aria-pressed="false">科四</button>
+  </div>
+  <div class="seg" id="segM" role="group" aria-label="模式">
+    <button data-m="seq" aria-pressed="true">顺序</button><button data-m="rnd" aria-pressed="false">随机</button><button data-m="wrong" aria-pressed="false">错题本</button><button data-m="exam" aria-pressed="false">模拟考</button>
+  </div>
+  <span class="sync" id="sync">进度保存在本机浏览器</span>
+</div></div>
+
+<div class="pad"><main>
+  <section class="card" id="card"><div class="empty">正在加载题库…</div></section>
+  <aside><details class="mob" id="mob" open><summary>答题卡</summary><div class="box">
+    <h2 id="sheetTitle">答题卡</h2><p id="sheetSub"></p>
+    <div class="sheet" id="sheet"></div>
+    <div class="legend"><span><i style="background:var(--okbg);border:1px solid var(--ok)"></i>答对</span><span><i style="background:var(--badbg);border:1px solid var(--bad)"></i>答错</span><span><i style="background:var(--selbg);border:1px solid var(--blue)"></i>已作答</span></div>
+  </div></details></aside>
+</main></div>
+<p class="note pad">科一、科四的标签是按题目主题划分的（讲义原文没有区分），只作参考。标「改编」的急救题是根据讲义知识点补充的，不是原题。和 App 摩托车题库答案不一致时，以题库为准。在电脑上运行「手机刷题.bat」后，用它给出的地址打开，手机和电脑共用同一份进度（存在电脑的 quiz/data 文件夹）；没运行时进度只存在当前浏览器里。</p>
+
+<script src="questions.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TN={j:'判断',s:'单选',m:'多选'};
+const L='ABCD';
+let Q=[],byId={};
+let P={v:1,upd:0,s:{},wb:{},ex:[],pos:{}};
+let ui={k:'all',m:'seq',auto:true};
+let list=[],idx=0,order={},ans={},exam=null,timerId=0;
+const LS='moto-quiz-v1';
+try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r&&r.v===1)P=Object.assign(P,r)}catch(e){}
+try{const u=JSON.parse(localStorage.getItem(LS+'-ui')||'null');if(u)ui=Object.assign(ui,u,{m:u.m==='exam'?'seq':u.m})}catch(e){}
+
+/* 进度同步：电脑上运行 server.py 时，所有设备的进度统一存在电脑上；连不上时先存本机，连上后自动补传。
+   每次改动记成一条操作（op），本地立即生效，再排队发给服务端；服务端按同一套规则执行后返回完整进度。 */
+const API=location.protocol==='file:'?'http://localhost:8765/api/':'api/';
+let OQ=[];try{const r=JSON.parse(localStorage.getItem(LS+'-q')||'[]');if(Array.isArray(r))OQ=r}catch(e){}
+let online=null,busy=false,retryId=0,lsFail=false;
+function fresh(){return {v:1,upd:0,s:{},wb:{},ex:[],pos:{}}}
+function mergeP(T,L){
+  const newer=(L.upd||0)>(T.upd||0);
+  for(const id in L.s||{}){const s=L.s[id],a=T.s[id];T.s[id]=a?[a[0]+s[0],a[1]+s[1],newer?s[2]:a[2]]:s.slice()}
+  for(const id in L.wb||{})T.wb[id]=id in T.wb?Math.min(T.wb[id],L.wb[id]):L.wb[id];
+  T.ex=T.ex.concat(L.ex||[]).slice(-30);
+  for(const k in L.pos||{})if(!(k in T.pos))T.pos[k]=L.pos[k];
+}
+function applyOp(T,o){
+  if(o.t==='rec'){const s=T.s[o.id]||[0,0,0];
+    if(o.ok){s[0]++;s[2]=1;if(o.id in T.wb){T.wb[o.id]++;if(T.wb[o.id]>=2)delete T.wb[o.id]}}
+    else{s[1]++;s[2]=0;T.wb[o.id]=0}
+    T.s[o.id]=s}
+  else if(o.t==='rmwb')delete T.wb[o.id];
+  else if(o.t==='pos')T.pos[o.k]=o.i;
+  else if(o.t==='exam')T.ex=T.ex.concat([o.e]).slice(-30);
+  else if(o.t==='import')mergeP(T,o.data);
+}
+function op(o){if(o.t!=='import')applyOp(P,o);if(o.t==='pos')OQ=OQ.filter(x=>!(x.t==='pos'&&x.k===o.k));OQ.push(o);save();flush()}
+function save(){
+  P.upd=Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(P));localStorage.setItem(LS+'-q',JSON.stringify(OQ))}catch(e){lsFail=true}
+  showSync();
+}
+function showSync(){
+  const el=$('#sync');
+  if(online)el.textContent=OQ.length?'正在同步…':'进度已和电脑同步';
+  else if(online===false&&location.protocol!=='file:')el.textContent='没连上电脑：进度先存在本机，连上后自动同步';
+  else el.textContent=lsFail?'浏览器禁止保存，关闭页面后进度会丢失':'进度保存在本机浏览器';
+}
+function adopt(data){
+  P=Object.assign(fresh(),data);OQ.forEach(o=>applyOp(P,o));
+  try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}
+}
+async function send(ops){
+  const r=await fetch(API+(ops?'ops':'progress'),ops?{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ops})}:{cache:'no-store'});
+  if(!r.ok)throw new Error(r.status);return (await r.json()).data;
+}
+async function flush(){
+  if(busy)return;busy=true;clearTimeout(retryId);
+  try{
+    while(OQ.length){const batch=OQ.slice(0,200);const d=await send(batch);OQ=OQ.filter(x=>!batch.includes(x));adopt(d)}
+    online=true;try{localStorage.setItem(LS+'-q','[]')}catch(e){}
+  }catch(e){online=false;retryId=setTimeout(flush,15000)}
+  busy=false;showSync();
+  if(Q.length&&!(exam&&!exam.done))renderStats(),renderSheet();
+}
+async function pull(first){
+  if(OQ.length)return flush();
+  try{adopt(await send());online=true}catch(e){online=false}
+  showSync();
+  if(!Q.length||(exam&&!exam.done))return;
+  if(first&&!Object.keys(ans).length)build();else renderStats(),renderSheet();
+}
+function startSync(){
+  if(!localStorage.getItem(LS+'-imp')){
+    try{localStorage.setItem(LS+'-imp','1')}catch(e){}
+    if(Object.keys(P.s).length||P.ex.length){op({t:'import',data:JSON.parse(JSON.stringify(P))});return}
+  }
+  pull(true);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull(false)});
+function saveUi(){try{localStorage.setItem(LS+'-ui',JSON.stringify({k:ui.k,m:ui.m,auto:ui.auto}))}catch(e){}}
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function pool(){return Q.filter(q=>ui.k==='all'||String(q.k)===ui.k)}
+function optsOf(q){
+  if(q.t==='j')return [{t:'正确',c:q.a===true},{t:'错误',c:q.a===false}];
+  if(!order[q.id])order[q.id]=shuffle(q.o.map((_,i)=>i));
+  return order[q.id].map(i=>({t:q.o[i],c:q.a.includes(i)}));
+}
+function stat(){
+  const ids=pool().map(q=>q.id);let done=0,c=0,w=0;
+  ids.forEach(id=>{const s=P.s[id];if(s){done++;c+=s[0];w+=s[1]}});
+  const wb=ids.filter(id=>id in P.wb).length;
+  return {n:ids.length,done,acc:c+w?Math.round(c/(c+w)*100):null,wb};
+}
+function renderStats(){
+  const s=stat();const last=P.ex.filter(e=>ui.k==='all'||e.k===ui.k).slice(-1)[0];
+  $('#stats').innerHTML=`<div class="st y"><b>${s.done}/${s.n}</b><span>已做</span></div><div class="st"><b>${s.acc===null?'–':s.acc+'%'}</b><span>正确率</span></div><div class="st"><b>${s.wb}</b><span>错题</span></div>`+(exam&&!exam.done?`<div class="st"><b class="timer" id="tm"></b><span>剩余时间</span></div>`:`<div class="st"><b>${last?last.score:'–'}</b><span>上次模拟</span></div>`);
+  $('#laneFill').style.width=(s.n?s.done/s.n*100:0)+'%';
+  if(exam&&!exam.done)tick();
+}
+
+function build(keep){
+  const p=pool();
+  if(ui.m==='seq'){list=p.map(q=>q.id);idx=keep?Math.min(idx,list.length-1):Math.min(P.pos[ui.k]||0,Math.max(0,list.length-1))}
+  else if(ui.m==='rnd'){list=shuffle(p.map(q=>q.id));idx=0}
+  else if(ui.m==='wrong'){list=p.filter(q=>q.id in P.wb).map(q=>q.id);idx=Math.min(keep?idx:0,Math.max(0,list.length-1))}
+  if(!keep)ans={};
+  if(ui.m==='exam'&&!exam){renderExamStart();renderSheet();renderStats();return}
+  render();
+}
+
+function record(q,correct){op({t:'rec',id:q.id,ok:correct})}
+function isRight(q,sel){
+  const o=optsOf(q);const want=o.map((x,i)=>x.c?i:-1).filter(i=>i>=0);
+  return sel.length===want.length&&want.every(i=>sel.includes(i));
+}
+
+function render(){
+  renderStats();renderSheet();
+  const card=$('#card');
+  if(!list.length){card.innerHTML=ui.m==='wrong'?`<div class="empty"><b style="font-size:20px;color:var(--ink)">错题本是空的</b><br>答错的题会自动进来；在错题本里连续答对 2 次就会移出。</div>`:`<div class="empty">这个范围没有题目。</div>`;return}
+  const q=byId[list[idx]];const o=optsOf(q);const a=ans[q.id];
+  const inExam=ui.m==='exam';const locked=a&&a.done&&!(inExam&&!exam.done);
+  const reveal=inExam?exam.done:!!(a&&a.done);
+  const sel=a?a.sel:[];
+  let h=`<div class="meta"><span class="tag t-${q.t}">${TN[q.t]}</span><span class="tag t-k">科${q.k==1?'一':'四'}</span>${q.src?'<span class="tag t-k">改编</span>':''}<span>第 ${idx+1} / ${list.length} 题</span>${q.id in P.wb?'<span style="color:var(--bad)">· 错题本</span>':''}</div>`;
+  h+=`<p class="qtext">${esc(q.q)}</p>`;
+  if(q.img)h+=`<img class="qimg" src="${esc(q.img)}" alt="题目图片">`;
+  h+=`<div class="opts">`+o.map((x,i)=>{
+    let c='';if(reveal){if(x.c)c='ok';else if(sel.includes(i))c='bad'}else if(sel.includes(i))c='sel';
+    return `<button class="opt ${c}" data-i="${i}" ${locked||reveal?'disabled':''}><span class="k">${q.t==='j'?(i?'✕':'✓'):L[i]}</span><span>${esc(x.t)}</span></button>`}).join('')+`</div>`;
+  if(reveal){
+    const ok=!!(a&&a.ok);const right=o.filter(x=>x.c).map(x=>x.t).join('；');
+    h+=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'答对了':'答错了'}</b>　正确答案：${esc(right)}${q.n?`<br><span style="color:var(--mute)">${esc(q.n)}</span>`:''}</div>`;
+    if(q.m)h+=`<div class="tip"><b>记忆口诀</b>${esc(q.m)}</div>`;
+  }
+  h+=`<div class="nav"><button class="btn" id="prev" ${idx?'':'disabled'}>上一题</button>`;
+  if(q.t==='m'&&!(a&&a.done))h+=`<button class="btn pri" id="confirm" ${sel.length?'':'disabled'}>确认答案</button>`;
+  h+=`<button class="btn ${a&&a.done?'pri':''}" id="next" ${idx<list.length-1?'':'disabled'}>下一题</button><span class="sp"></span>`;
+  if(ui.m==='wrong')h+=`<button class="btn ghost" id="rm">移出错题本</button>`;
+  if(inExam&&!exam.done)h+=`<button class="btn pri" id="submit">交卷</button>`;
+  if(inExam&&exam.done)h+=`<button class="btn" id="back">返回成绩</button>`;
+  h+=`</div>`;
+  if(!inExam)h+=`<label class="tog"><input type="checkbox" id="auto" ${ui.auto?'checked':''}>答对后自动下一题</label>`;
+  card.innerHTML=h;
+  card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  on('prev',()=>go(idx-1));on('next',()=>go(idx+1));on('confirm',()=>commit(q));
+  on('rm',()=>{op({t:'rmwb',id:q.id});build(true)});
+  on('submit',submitExam);on('back',renderResult);
+  const au=document.getElementById('auto');if(au)au.onchange=()=>{ui.auto=au.checked;saveUi()};
+}
+function choose(i){
+  const q=byId[list[idx]];const a=ans[q.id]||{sel:[]};
+  if(a.done&&!(ui.m==='exam'&&!exam.done))return;
+  if(q.t==='m'){a.sel=a.sel.includes(i)?a.sel.filter(x=>x!==i):a.sel.concat(i);if(ui.m==='exam')a.done=a.sel.length>0;ans[q.id]=a;render();return}
+  a.sel=[i];ans[q.id]=a;commit(q);
+}
+function commit(q){
+  const a=ans[q.id];if(!a||!a.sel.length)return;
+  a.done=true;a.ok=isRight(q,a.sel);
+  if(ui.m==='exam'){render();if(q.t!=='m'&&idx<list.length-1)setTimeout(()=>go(idx+1),250);return}
+  record(q,a.ok);if(ui.m==='seq')op({t:'pos',k:ui.k,i:idx});render();
+  if(a.ok&&ui.auto&&idx<list.length-1)setTimeout(()=>{if(ans[q.id]===a)go(idx+1)},700);
+}
+function go(i){if(i<0||i>=list.length)return;idx=i;if(ui.m==='seq')op({t:'pos',k:ui.k,i:idx});render();if(innerWidth<900)$('#card').scrollIntoView({block:'start',behavior:'smooth'})}
+
+function renderSheet(){
+  const sh=$('#sheet');
+  if(ui.m==='exam'&&!exam){sh.innerHTML='';$('#sheetSub').textContent='开始考试后显示';return}
+  $('#sheetTitle').textContent=ui.m==='exam'?'考试答题卡':'答题卡';
+  $('#sheetSub').textContent=ui.m==='exam'?(exam.done?'绿色答对，红色答错':'蓝色为已作答'):'按历史作答记录着色，点击跳题';
+  sh.innerHTML=list.map((id,i)=>{
+    let c='';const a=ans[id];
+    if(ui.m==='exam'){if(a&&a.done)c=exam.done?(a.ok?'o':'x'):'a';else if(exam.done)c='x'}
+    else{const s=P.s[id];if(a&&a.done)c=a.ok?'o':'x';else if(s)c=s[2]?'o':'x'}
+    return `<button class="${c} ${i===idx?'cur':''}" data-i="${i}">${i+1}</button>`}).join('');
+  sh.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+}
+
+function renderExamStart(){
+  const p=pool();const n=Math.min(50,p.length);
+  const hist=P.ex.filter(e=>ui.k==='all'||e.k===ui.k).slice(-5).reverse();
+  $('#card').innerHTML=`<div class="meta"><span class="tag t-k">模拟考试</span><span>${ui.k==='all'?'科一 + 科四混合':'科'+(ui.k==='1'?'一':'四')}</span></div>
+  <p class="qtext" style="font-size:26px;font-weight:900;margin-bottom:4px">从 ${p.length} 道题里随机抽 ${n} 道</p>
+  <div class="rules"><div><b>${n}</b>题</div><div><b>30</b>分钟</div><div><b>90</b>分及格</div></div>
+  <p style="color:var(--mute);margin:0 0 18px">考试过程中不显示对错，交卷后统一判分；答错的题会自动加入错题本。</p>
+  <button class="btn pri" id="start">开始考试</button>
+  ${hist.length?`<div class="hist">最近成绩：${hist.map(e=>`<b style="color:${e.score>=90?'var(--ok)':'var(--bad)'}">${e.score}</b>`).join('　')}</div>`:''}`;
+  $('#start').onclick=()=>{
+    exam={ids:shuffle(p.map(q=>q.id)).slice(0,n),end:Date.now()+30*60*1000,done:false};
+    list=exam.ids;idx=0;ans={};order={};
+    clearInterval(timerId);timerId=setInterval(tick,1000);render();
+  };
+}
+function tick(){
+  if(!exam||exam.done)return;const left=Math.max(0,exam.end-Date.now());
+  const t=document.getElementById('tm');if(t)t.textContent=String(left/60000|0).padStart(2,'0')+':'+String((left/1000|0)%60).padStart(2,'0');
+  if(!left)submitExam(true);
+}
+function submitExam(auto){
+  if(!exam||exam.done)return;
+  const blank=exam.ids.filter(id=>!(ans[id]&&ans[id].done)).length;
+  if(auto!==true&&blank&&!exam.confirm){exam.confirm=true;const b=$('#submit');if(b){b.textContent=`还有 ${blank} 题没做，再点一次交卷`}return}
+  exam.done=true;clearInterval(timerId);
+  let right=0;exam.ids.forEach(id=>{const q=byId[id];const a=ans[id];const ok=!!(a&&a.done&&isRight(q,a.sel));if(a)a.ok=ok;else ans[id]={sel:[],done:false,ok:false};if(ok)right++;record(q,ok)});
+  exam.score=Math.round(right/exam.ids.length*100);exam.right=right;
+  op({t:'exam',e:{d:new Date().toLocaleDateString('zh-CN'),score:exam.score,k:ui.k}});
+  renderResult();
+}
+function renderResult(){
+  renderStats();renderSheet();
+  const wrong=exam.ids.filter(id=>!ans[id].ok);const pass=exam.score>=90;
+  $('#card').innerHTML=`<div class="meta"><span class="tag t-k">考试结果</span></div>
+  <div class="big ${pass?'pass':'fail'}">${exam.score}<span style="font-size:24px;font-weight:700"> 分</span></div>
+  <p class="qtext" style="margin-top:10px">${pass?'及格了。':'没及格，还差 '+(90-exam.score)+' 分。'}答对 ${exam.right} / ${exam.ids.length} 题，错 ${wrong.length} 题${wrong.length?'，已加入错题本':''}。</p>
+  <div class="nav">${wrong.length?'<button class="btn pri" id="rev">逐题查看错题</button>':''}<button class="btn" id="again">再考一次</button></div>`;
+  const r=document.getElementById('rev');if(r)r.onclick=()=>{idx=exam.ids.indexOf(wrong[0]);render()};
+  $('#again').onclick=()=>{exam=null;build()};
+}
+
+function setSeg(sel,attr,val){document.querySelectorAll(sel+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val))}
+document.querySelectorAll('#segK button').forEach(b=>b.onclick=()=>{if(exam&&!exam.done&&!confirm2())return;ui.k=b.dataset.k;exam=null;clearInterval(timerId);setSeg('#segK','k',ui.k);saveUi();build()});
+document.querySelectorAll('#segM button').forEach(b=>b.onclick=()=>{if(exam&&!exam.done&&!confirm2())return;ui.m=b.dataset.m;exam=null;clearInterval(timerId);setSeg('#segM','m',ui.m);saveUi();build()});
+let warned=0;function confirm2(){if(warned&&Date.now()-warned<4000){warned=0;return true}warned=Date.now();$('#sync').textContent='考试进行中，再点一次即放弃本次考试';return false}
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||!list.length||$('#start'))return;
+  const k=e.key.toUpperCase();const q=byId[list[idx]];if(!q)return;
+  let i=-1;if('1234'.includes(k)&&k)i=+k-1;else if('ABCD'.includes(k)&&k.length===1)i=L.indexOf(k);
+  if(i>=0&&i<optsOf(q).length){choose(i);e.preventDefault()}
+  else if(e.key==='ArrowRight')go(idx+1);else if(e.key==='ArrowLeft')go(idx-1);
+  else if(e.key==='Enter'){const a=ans[q.id];if(q.t==='m'&&a&&!a.done&&ui.m!=='exam')commit(q);else go(idx+1)}
+});
+
+setSeg('#segK','k',ui.k);setSeg('#segM','m',ui.m);
+if(innerWidth<900)$('#mob').open=false;
+if(Array.isArray(window.QUESTIONS)){Q=window.QUESTIONS;Q.forEach(q=>byId[q.id]=q);build();startSync()}
+else $('#card').innerHTML='<div class="empty">题库加载失败：请确认 questions.js 和 index.html 在同一个文件夹里。</div>';
+}
+</script>
+</body>
+</html>
