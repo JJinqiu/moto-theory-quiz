@@ -136,7 +136,8 @@ try{const u=JSON.parse(localStorage.getItem(LS+'-ui')||'null');if(u)ui=Object.as
 
 /* 进度同步：电脑上运行 server.py 时，所有设备的进度统一存在电脑上；连不上时先存本机，连上后自动补传。
    每次改动记成一条操作（op），本地立即生效，再排队发给服务端；服务端按同一套规则执行后返回完整进度。 */
-const API=location.protocol==='file:'?'http://localhost:8765/api/':'api/';
+/* 在线版（GitHub Pages 等纯静态托管）没有同步服务：接口返回 404/405 时自动切成只存本机 */
+let API=location.protocol==='file:'?'http://localhost:8765/api/':'api/';
 let OQ=[];try{const r=JSON.parse(localStorage.getItem(LS+'-q')||'[]');if(Array.isArray(r))OQ=r}catch(e){}
 let online=null,busy=false,retryId=0,lsFail=false;
 function fresh(){return {v:1,upd:0,s:{},wb:{},ex:[],pos:{}}}
@@ -157,7 +158,8 @@ function applyOp(T,o){
   else if(o.t==='exam')T.ex=T.ex.concat([o.e]).slice(-30);
   else if(o.t==='import')mergeP(T,o.data);
 }
-function op(o){if(o.t!=='import')applyOp(P,o);if(o.t==='pos')OQ=OQ.filter(x=>!(x.t==='pos'&&x.k===o.k));OQ.push(o);save();flush()}
+function op(o){if(o.t!=='import')applyOp(P,o);if(API){if(o.t==='pos')OQ=OQ.filter(x=>!(x.t==='pos'&&x.k===o.k));OQ.push(o)}save();if(API)flush()}
+function noServer(){API=null;OQ=[];online=null;clearTimeout(retryId);try{localStorage.setItem(LS+'-q','[]')}catch(e){}}
 function save(){
   P.upd=Date.now();
   try{localStorage.setItem(LS,JSON.stringify(P));localStorage.setItem(LS+'-q',JSON.stringify(OQ))}catch(e){lsFail=true}
@@ -175,6 +177,7 @@ function adopt(data){
 }
 async function send(ops){
   const r=await fetch(API+(ops?'ops':'progress'),ops?{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({ops})}:{cache:'no-store'});
+  if(r.status===404||r.status===405){const e=new Error('no server');e.noserver=true;throw e}
   if(!r.ok)throw new Error(r.status);return (await r.json()).data;
 }
 async function flush(){
@@ -182,18 +185,20 @@ async function flush(){
   try{
     while(OQ.length){const batch=OQ.slice(0,200);const d=await send(batch);OQ=OQ.filter(x=>!batch.includes(x));adopt(d)}
     online=true;try{localStorage.setItem(LS+'-q','[]')}catch(e){}
-  }catch(e){online=false;retryId=setTimeout(flush,15000)}
+  }catch(e){if(e.noserver)noServer();else{online=false;retryId=setTimeout(flush,15000)}}
   busy=false;showSync();
   if(Q.length&&!(exam&&!exam.done))renderStats(),renderSheet();
 }
 async function pull(first){
   if(OQ.length)return flush();
-  try{adopt(await send());online=true}catch(e){online=false}
+  if(!API)return;
+  try{adopt(await send());online=true}catch(e){if(e.noserver)noServer();else online=false}
   showSync();
   if(!Q.length||(exam&&!exam.done))return;
   if(first&&!Object.keys(ans).length)build();else renderStats(),renderSheet();
 }
 function startSync(){
+  if(!API)return showSync();
   if(!localStorage.getItem(LS+'-imp')){
     try{localStorage.setItem(LS+'-imp','1')}catch(e){}
     if(Object.keys(P.s).length||P.ex.length){op({t:'import',data:JSON.parse(JSON.stringify(P))});return}

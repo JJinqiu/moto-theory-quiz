@@ -12,6 +12,7 @@
 
 ## 刷题网页怎么用
 
+- **在线版**：https://jjinqiu.github.io/moto-theory-quiz/ ，手机电脑都能直接打开，进度存在各自的浏览器里（不跨设备同步）。
 - **电脑单机**：直接双击 `quiz/index.html`，进度存在浏览器里。
 - **手机和电脑共用进度**（同一个 Wi-Fi 下）：电脑上运行 `python quiz/server.py`（Windows 可双击 `quiz/手机刷题.bat`），按窗口里显示的地址在手机上打开。进度统一保存在电脑的 `quiz/data/progress.json`。只依赖 Python 3 标准库。
 
